@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
+import { ChevronDown, LogOut } from "lucide-react";
 import { SearchIcon, UserIcon, CartIcon } from "./icons";
 
 const NAV_LINKS = [
@@ -13,9 +14,16 @@ const NAV_LINKS = [
 
 export default function Header() {
   const { itemCount } = useCart();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [query, setQuery] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
+
+  const handleLogout = () => {
+    setMenuOpen(false);
+    logout();
+    navigate("/");
+  };
 
   const onSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,14 +52,48 @@ export default function Header() {
           </form>
 
           <div className="flex shrink-0 items-center gap-2">
-            <Link
-              to={user ? "/pedidos" : "/login"}
-              className="flex items-center gap-2 rounded-full p-2 hover:bg-black/5"
-              title={user ? `Hola, ${user.name}` : "Iniciar sesión"}
-            >
-              <UserIcon className="size-4" />
-              {user && <span className="hidden text-sm font-medium sm:inline">{user.name}</span>}
-            </Link>
+            {user ? (
+              <div className="relative">
+                <button
+                  onClick={() => setMenuOpen((o) => !o)}
+                  className="flex items-center gap-1.5 rounded-full py-2 pl-2 pr-3 hover:bg-black/5"
+                  title={`Hola, ${user.name}`}
+                >
+                  <UserIcon className="size-4" />
+                  <span className="hidden text-sm font-medium sm:inline">{user.name}</span>
+                  <ChevronDown className={`size-4 text-muted transition-transform ${menuOpen ? "rotate-180" : ""}`} />
+                </button>
+                {menuOpen && (
+                  <>
+                    <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
+                    <div className="absolute right-0 z-20 mt-2 w-48 overflow-hidden rounded-lg border border-line bg-white py-1 shadow-lg">
+                      <Link
+                        to="/pedidos"
+                        onClick={() => setMenuOpen(false)}
+                        className="block px-4 py-2 text-sm text-ink hover:bg-black/5"
+                      >
+                        Mis pedidos
+                      </Link>
+                      <button
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm font-medium text-[#e53935] hover:bg-black/5"
+                      >
+                        <LogOut className="size-4" />
+                        Cerrar sesión
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="flex items-center gap-2 rounded-full p-2 hover:bg-black/5"
+                title="Iniciar sesión"
+              >
+                <UserIcon className="size-4" />
+              </Link>
+            )}
             <Link to="/carrito" className="relative rounded-full p-2 hover:bg-black/5">
               <CartIcon className="size-5" />
               {itemCount > 0 && (

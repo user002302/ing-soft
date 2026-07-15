@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { getProductById, formatPrice, CATEGORY_LABELS } from "../data/products";
+import { getProductById, formatPrice, CATEGORY_LABELS, getReplacement } from "../data/products";
 import { useCart } from "../context/CartContext";
 import ProductImage from "../components/ProductImage";
 import { ChevronRightIcon } from "../components/icons";
@@ -27,6 +27,7 @@ export default function ProductDetail() {
   }
 
   const gallery = product.gallery?.length ? product.gallery : product.image ? [product.image] : [];
+  const replacement = !product.stock ? getReplacement(product) : undefined;
 
   const handleAdd = () => {
     addToCart(product.id, qty);
@@ -99,12 +100,39 @@ export default function ProductDetail() {
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand">
-            <span className="size-2.5 rounded-full bg-brand" />
-            Stock disponible
-          </div>
+          {product.stock ? (
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand">
+              <span className="size-2.5 rounded-full bg-brand" />
+              Stock disponible
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#e53935]">
+              <span className="size-2.5 rounded-full bg-[#e53935]" />
+              Agotado
+            </div>
+          )}
 
           <p className="text-lg leading-relaxed text-muted">{product.description}</p>
+
+          {!product.stock && replacement && (
+            <Link
+              to={`/producto/${replacement.id}`}
+              className="flex items-center gap-4 rounded-lg border border-line bg-white p-4 shadow-[0_2px_2px_rgba(76,175,80,0.08)] hover:border-brand"
+            >
+              <div className="size-16 shrink-0 rounded-md bg-[#f3f3f3] p-2">
+                <ProductImage product={replacement} />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Te sugerimos esta alternativa
+                </span>
+                <span className="font-medium text-ink">{replacement.name}</span>
+                <span className="font-heading font-semibold text-brand">
+                  {formatPrice(replacement.price)}
+                </span>
+              </div>
+            </Link>
+          )}
 
           <div className="rounded-lg bg-white p-6 shadow-[0_2px_2px_rgba(76,175,80,0.08)]">
             <div className="flex items-end gap-4">
@@ -130,9 +158,10 @@ export default function ProductDetail() {
               </div>
               <button
                 onClick={handleAdd}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-accent font-heading text-lg font-semibold text-accent-dark shadow-sm hover:brightness-95"
+                disabled={!product.stock}
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-accent font-heading text-lg font-semibold text-accent-dark shadow-sm hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {added ? "¡Añadido!" : "Añadir al Carrito"}
+                {!product.stock ? "Sin stock" : added ? "¡Añadido!" : "Añadir al Carrito"}
               </button>
             </div>
           </div>

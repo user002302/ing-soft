@@ -106,7 +106,7 @@ export const products: Product[] = [
       "Incluye bolsillo interior y separador de cinta.",
     ],
     features: ["Hojas punteadas 100g", "Tapa dura", "Incluye separador"],
-    stock: true,
+    stock: false,
   },
   {
     id: "lapiz-grafito-staedtler",
@@ -136,7 +136,7 @@ export const products: Product[] = [
       "Punta gruesa resistente, tapa de seguridad y ventilación.",
     ],
     features: ["12 colores", "Tinta lavable", "Tapa con ventilación de seguridad"],
-    stock: true,
+    stock: false,
   },
   {
     id: "mochila-urbana-reforzada",
@@ -165,7 +165,7 @@ export const products: Product[] = [
       "Diseño estampado divertido con espalda acolchada y ajustable.",
     ],
     features: ["Sistema de ruedas", "Manilla extensible", "Espalda acolchada"],
-    stock: true,
+    stock: false,
   },
   {
     id: "cartuchera-triple-cierre",
@@ -281,7 +281,7 @@ export const products: Product[] = [
       "Cabezal ergonómico antideslizante para mayor precisión.",
     ],
     features: ["6 metros de cinta", "Aplicación instantánea", "Cabezal antideslizante"],
-    stock: true,
+    stock: false,
   },
   {
     id: "block-dibujo-croquis",
@@ -337,7 +337,7 @@ export const products: Product[] = [
       "Capacidad de hasta 20 hojas por engrapado, base antideslizante.",
     ],
     features: ["Capacidad 20 hojas", "Estructura metálica", "Base antideslizante"],
-    stock: true,
+    stock: false,
   },
   {
     id: "silla-escritorio-ergonomica",
@@ -367,6 +367,14 @@ export const CATEGORY_LABELS: Record<Product["category"], string> = {
 
 export function getProductById(id: string) {
   return products.find((p) => p.id === id);
+}
+
+export function getReplacement(product: Product): Product | undefined {
+  const inStockSameCategory = products.filter(
+    (p) => p.id !== product.id && p.category === product.category && p.stock
+  );
+  const otherBrand = inStockSameCategory.find((p) => p.brand !== product.brand);
+  return otherBrand ?? inStockSameCategory[0];
 }
 
 export function formatPrice(value: number) {

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { users } from "../data/users";
 
 const STORAGE_KEY = "entrepapeles.auth";
 
@@ -9,7 +10,7 @@ interface User {
 
 interface AuthContextValue {
   user: User | null;
-  login: (email: string) => void;
+  login: (email: string, password: string) => boolean;
   register: (name: string, email: string) => void;
   logout: () => void;
 }
@@ -31,9 +32,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     else localStorage.removeItem(STORAGE_KEY);
   }, [user]);
 
-  const login = (email: string) => {
-    const name = email.split("@")[0].replace(/[._]/g, " ");
-    setUser({ name: name.charAt(0).toUpperCase() + name.slice(1), email });
+  const login = (email: string, password: string) => {
+    const match = users.find(
+      (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
+    );
+    if (!match) return false;
+    setUser({ name: match.name, email: match.email });
+    return true;
   };
 
   const register = (name: string, email: string) => setUser({ name, email });

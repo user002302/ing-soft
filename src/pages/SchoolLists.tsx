@@ -1,34 +1,22 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getProductById, formatPrice } from "../data/products";
+import { SCHOOLS, GRADES, getSchoolList } from "../data/schoolLists";
 import { useCart } from "../context/CartContext";
-
-const SCHOOLS = [
-  "Instituto Alemán de Puerto Montt",
-  "Colegio San Francisco",
-  "Liceo Bicentenario Andes",
-  "Colegio Los Robles",
-];
-
-const GRADES = ["1° Básico", "2° Básico", "3° Básico", "4° Básico", "5° Básico", "6° Básico"];
-
-const LIST_ITEMS = [
-  { productId: "cuaderno-college-matematica", quantity: 3 },
-  { productId: "set-lapices-tiralineas", quantity: 1 },
-  { productId: "lapiz-grafito-staedtler", quantity: 2 },
-  { productId: "goma-borrar-pack", quantity: 1 },
-  { productId: "block-dibujo-croquis", quantity: 1 },
-  { productId: "cartuchera-triple-cierre", quantity: 1 },
-];
 
 export default function SchoolLists() {
   const [school, setSchool] = useState("");
   const [grade, setGrade] = useState("");
-  const [checked, setChecked] = useState<Set<string>>(new Set(LIST_ITEMS.map((i) => i.productId)));
+  const [checked, setChecked] = useState<Set<string>>(new Set());
   const { addToCart } = useCart();
   const navigate = useNavigate();
 
   const showResults = Boolean(school && grade);
+  const listItems = useMemo(() => (showResults ? getSchoolList(school, grade) : []), [school, grade, showResults]);
+
+  useEffect(() => {
+    setChecked(new Set(listItems.map((i) => i.productId)));
+  }, [listItems]);
 
   const toggle = (id: string) => {
     setChecked((prev) => {
@@ -41,15 +29,17 @@ export default function SchoolLists() {
 
   const total = useMemo(
     () =>
-      LIST_ITEMS.filter((i) => checked.has(i.productId)).reduce((sum, i) => {
-        const p = getProductById(i.productId);
-        return p ? sum + p.price * i.quantity : sum;
-      }, 0),
-    [checked]
+      listItems
+        .filter((i) => checked.has(i.productId))
+        .reduce((sum, i) => {
+          const p = getProductById(i.productId);
+          return p ? sum + p.price * i.quantity : sum;
+        }, 0),
+    [checked, listItems]
   );
 
   const handleAddAll = () => {
-    LIST_ITEMS.filter((i) => checked.has(i.productId)).forEach((i) => addToCart(i.productId, i.quantity));
+    listItems.filter((i) => checked.has(i.productId)).forEach((i) => addToCart(i.productId, i.quantity));
     navigate("/carrito");
   };
 
@@ -103,10 +93,10 @@ export default function SchoolLists() {
           <label className="mt-4 flex items-center gap-2 border-b border-line pb-3 text-sm font-semibold text-ink">
             <input
               type="checkbox"
-              checked={checked.size === LIST_ITEMS.length}
+              checked={checked.size === listItems.length}
               onChange={() =>
                 setChecked(
-                  checked.size === LIST_ITEMS.length ? new Set() : new Set(LIST_ITEMS.map((i) => i.productId))
+                  checked.size === listItems.length ? new Set() : new Set(listItems.map((i) => i.productId))
                 )
               }
               className="size-4 accent-brand"
@@ -114,24 +104,32 @@ export default function SchoolLists() {
             Seleccionar todo
           </label>
           <div className="mt-3 flex flex-col divide-y divide-line">
-            {LIST_ITEMS.map((item) => {
+            {listItems.map((item) => {
               const product = getProductById(item.productId);
               if (!product) return null;
+              const original = item.substituted ? getProductById(item.originalProductId!) : undefined;
               return (
-                <label key={item.productId} className="flex items-center gap-3 py-3">
-                  <input
-                    type="checkbox"
-                    checked={checked.has(item.productId)}
-                    onChange={() => toggle(item.productId)}
-                    className="size-4 accent-brand"
-                  />
-                  <span className="flex-1 text-sm text-ink">
-                    {product.name} <span className="text-muted">x{item.quantity}</span>
-                  </span>
-                  <span className="font-semibold text-brand">
-                    {formatPrice(product.price * item.quantity)}
-                  </span>
-                </label>
+                <div key={item.productId} className="flex flex-col gap-1 py-3">
+                  <label className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={checked.has(item.productId)}
+                      onChange={() => toggle(item.productId)}
+                      className="size-4 accent-brand"
+                    />
+                    <span className="flex-1 text-sm text-ink">
+                      {product.name} <span className="text-muted">x{item.quantity}</span>
+                    </span>
+                    <span className="font-semibold text-brand">
+                      {formatPrice(product.price * item.quantity)}
+                    </span>
+                  </label>
+                  {item.substituted && original && (
+                    <p className="ml-7 text-xs text-muted">
+                      Sustituido por falta de stock: <span className="line-through">{original.name}</span>
+                    </p>
+                  )}
+                </div>
               );
             })}
           </div>

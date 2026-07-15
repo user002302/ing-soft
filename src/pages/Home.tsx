@@ -1,15 +1,16 @@
 import { Link } from "react-router-dom";
 import { products } from "../data/products";
 import ProductCard from "../components/ProductCard";
+import { CATEGORY_ICONS } from "../data/categoryIcons";
 import heroImg from "../assets/hero.jpg";
 
 const CATEGORIES = [
-  { slug: "cuadernos", label: "Cuadernos", emoji: "📓" },
-  { slug: "lapices", label: "Lápices", emoji: "✏️" },
-  { slug: "regalos", label: "Regalos", emoji: "🎁" },
-  { slug: "oficina", label: "Oficina", emoji: "🖇️" },
-  { slug: "mochilas", label: "Mochilas", emoji: "🎒" },
-];
+  { slug: "cuadernos", label: "Cuadernos" },
+  { slug: "lapices", label: "Lápices" },
+  { slug: "regalos", label: "Regalos" },
+  { slug: "oficina", label: "Oficina" },
+  { slug: "mochilas", label: "Mochilas" },
+] as const;
 
 const FEATURED_IDS = [
   "cuaderno-college-matematica",
@@ -48,18 +49,21 @@ export default function Home() {
       <section className="flex flex-col gap-6">
         <h2 className="font-heading text-2xl font-semibold text-ink">Explora por Categorías</h2>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5">
-          {CATEGORIES.map((c) => (
-            <Link
-              key={c.slug}
-              to={`/categoria/${c.slug}`}
-              className="flex flex-col items-center gap-3 rounded-xl border border-line bg-white p-4 shadow-[0_2px_2px_rgba(76,175,80,0.08)] hover:shadow-md"
-            >
-              <span className="flex size-16 items-center justify-center rounded-full bg-[#f3f3f3] text-2xl">
-                {c.emoji}
-              </span>
-              <span className="font-medium text-ink">{c.label}</span>
-            </Link>
-          ))}
+          {CATEGORIES.map((c) => {
+            const Icon = CATEGORY_ICONS[c.slug];
+            return (
+              <Link
+                key={c.slug}
+                to={`/categoria/${c.slug}`}
+                className="flex flex-col items-center gap-3 rounded-xl border border-line bg-white p-4 shadow-[0_2px_2px_rgba(76,175,80,0.08)] hover:shadow-md"
+              >
+                <span className="flex size-16 items-center justify-center rounded-full bg-[#f3f3f3]">
+                  <Icon className="size-7 text-brand" />
+                </span>
+                <span className="font-medium text-ink">{c.label}</span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

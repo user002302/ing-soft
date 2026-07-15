@@ -9,11 +9,20 @@ export default function Login() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (mode === "login") login(email || "cliente@ejemplo.com");
-    else register(name || "Cliente", email || "cliente@ejemplo.com");
+    setError("");
+    if (mode === "login") {
+      const ok = login(email, password);
+      if (!ok) {
+        setError("Correo o contraseña incorrectos.");
+        return;
+      }
+    } else {
+      register(name || "Cliente", email || "cliente@ejemplo.com");
+    }
     navigate("/");
   };
 
@@ -27,13 +36,19 @@ export default function Login() {
 
         <div className="mb-6 flex rounded-lg bg-surface p-1 text-sm font-semibold">
           <button
-            onClick={() => setMode("login")}
+            onClick={() => {
+              setMode("login");
+              setError("");
+            }}
             className={`flex-1 rounded-md py-2 ${mode === "login" ? "bg-white text-brand shadow-sm" : "text-muted"}`}
           >
             Iniciar Sesión
           </button>
           <button
-            onClick={() => setMode("register")}
+            onClick={() => {
+              setMode("register");
+              setError("");
+            }}
             className={`flex-1 rounded-md py-2 ${mode === "register" ? "bg-white text-brand shadow-sm" : "text-muted"}`}
           >
             Registrarse
@@ -41,6 +56,9 @@ export default function Login() {
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          {error && (
+            <p className="rounded-lg bg-[#fdecea] px-4 py-2 text-sm font-medium text-[#e53935]">{error}</p>
+          )}
           {mode === "register" && (
             <label className="flex flex-col gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
               Nombre completo
